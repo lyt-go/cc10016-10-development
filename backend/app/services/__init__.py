@@ -20,6 +20,7 @@ from app.services.public_education import PublicEducationService
 from app.services.cooperation_project import CooperationProjectService
 from app.services.data_analysis import DataAnalysisService
 from app.services.annual_summary import AnnualSummaryService
+from app.services.patrol_equipment import patrol_equipment_service
 
 SERVICES: dict[str, BaseModuleService] = {
     "species_register": SpeciesRegisterService(),
@@ -40,6 +41,8 @@ SERVICES: dict[str, BaseModuleService] = {
     "cooperation_project": CooperationProjectService(),
     "data_analysis": DataAnalysisService(),
     "annual_summary": AnnualSummaryService(),
+    # 巡护装备领用许可：独立账本，不占用 store 的 18 个档案模块。
+    "patrol_equipment": patrol_equipment_service,
 }
 
 

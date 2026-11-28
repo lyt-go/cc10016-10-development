@@ -22,6 +22,8 @@
       </article>
     </div>
 
+    <EquipmentPermitPanel v-if="meta.key === 'equipment_mgmt'" />
+
     <p class="status-legend">
       <span v-for="item in statusSummary" :key="item.status" class="legend-item">
         {{ item.status }}：{{ item.count }}
@@ -104,6 +106,7 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import EquipmentPermitPanel from '@/views/EquipmentPermitPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -168,7 +171,22 @@ async function submitCreate() {
 async function runAction(action: string, row: EntryRow) {
   errorMessage.value = ''
   try {
-    const result = await applyAction(meta.key, Number(row.id), action)
+    // 装备管理的领用/归还必须消费一笔巡护装备领用许可，先问许可号再执行。
+    const values: Record<string, string> = {}
+    if (meta.key === 'equipment_mgmt' && ['确认领用', '归还登记'].includes(action)) {
+      const permitId = window.prompt('请输入巡护装备领用许可编号（permit_id）')
+      if (!permitId) return
+      values.permit_id = permitId
+      if (action === '确认领用') {
+        const actualStart = window.prompt('实际开始时间（可留空，按许可计划时间）') ?? ''
+        if (actualStart) values.actual_start = actualStart
+      }
+      if (action === '归还登记') {
+        const returnedAt = window.prompt('实际归还时间（可留空，按当前时间）') ?? ''
+        if (returnedAt) values.returned_at = returnedAt
+      }
+    }
+    const result = await applyAction(meta.key, Number(row.id), action, values)
     if (!result.ok) throw new Error(result.message)
     await reload()
   } catch (error) {

@@ -9,6 +9,8 @@
   6. tracking_device -> location_record    : 设备信号状态影响数据质量标注
   7. genetic_sample -> research_output     : 遗传分析推动研究成果产出
   8. data_analysis + others -> annual_summary : 多源汇总为年度报告
+  9. patrol_record -> patrol_equipment    : 巡护排班申领装备领用许可
+ 10. patrol_equipment -> equipment_mgmt   : 领用签出实际占用日期、归还按许可核销
 """
 from __future__ import annotations
 
@@ -17,6 +19,13 @@ from datetime import datetime, date
 from typing import Any
 
 from app.services import service_for
+
+# 巡护装备领用许可链路（实现见 app.equipment_access / app.cross_module_equipment）
+from app.cross_module_equipment import (  # noqa: E402
+    checkout_for_patrol,
+    issue_permit_for_patrol,
+    return_for_patrol,
+)
 
 
 def build_migration_from_locations(track_individual: str) -> dict[str, Any]:

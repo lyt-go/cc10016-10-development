@@ -29,3 +29,5 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 动作用到的业务参数（如领用许可号、实际归还时间）；不传时保持原有流转行为。
+    values: dict[str, Any] = Field(default_factory=dict)

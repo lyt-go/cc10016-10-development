@@ -29,10 +29,11 @@ export async function runAction(
   key: string,
   id: number,
   action: string,
+  values: Record<string, string> = {},
 ): Promise<ActionResult> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ action, values }),
   })
   return await response.json()
 }
@@ -113,4 +114,116 @@ export async function loadDataQuality(): Promise<any> {
   const response = await request('/api/cross/overview/data-quality')
   if (!response.ok) throw new Error('数据质量概览读取失败')
   return await response.json()
+}
+
+// 巡护装备领用许可 API
+export type PermitResult = {
+  ok: boolean
+  permit?: Record<string, any>
+  receipt?: Record<string, any>
+  checkout?: Record<string, any>
+  conflicts?: Record<string, any>[]
+  alternatives?: Record<string, any>[]
+  duplicate?: boolean
+  message: string
+  code?: string
+}
+
+async function sendPermitRequest(path: string, init?: RequestInit): Promise<any> {
+  const response = await request(path, init)
+  const payload = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const detail = payload?.detail
+    const message = typeof detail === 'string'
+      ? detail
+      : detail?.message ?? payload?.message ?? `接口返回 ${response.status}`
+    const error = new Error(message) as Error & Record<string, any>
+    if (detail && typeof detail === 'object') Object.assign(error, detail)
+    throw error
+  }
+  return payload
+}
+
+function permitQuery(values: Record<string, string>): string {
+  const query = new URLSearchParams()
+  Object.entries(values).forEach(([key, value]) => {
+    if (value) query.set(key, value)
+  })
+  return query.toString()
+}
+
+export async function listAvailableDays(params: {
+  deviceCode: string
+  startDate: string
+  endDate: string
+  team?: string
+  leader?: string
+}): Promise<any> {
+  const query = permitQuery({
+    start_date: params.startDate,
+    end_date: params.endDate,
+    team: params.team ?? '',
+    leader: params.leader ?? '',
+  })
+  return sendPermitRequest(`/api/patrol-equipment/devices/${encodeURIComponent(params.deviceCode)}/available-days?${query}`)
+}
+
+export async function checkAvailability(params: {
+  deviceCode: string
+  start: string
+  end: string
+  team?: string
+  leader?: string
+}): Promise<any> {
+  const query = permitQuery({ start: params.start, end: params.end, team: params.team ?? '', leader: params.leader ?? '' })
+  return sendPermitRequest(`/api/patrol-equipment/devices/${encodeURIComponent(params.deviceCode)}/availability?${query}`)
+}
+
+export async function createPermit(values: Record<string, any>): Promise<PermitResult> {
+  return sendPermitRequest('/api/patrol-equipment/permits', {
+    method: 'POST',
+    body: JSON.stringify(values),
+  })
+}
+
+export async function submitPermit(permitId: number): Promise<PermitResult> {
+  return sendPermitRequest(`/api/patrol-equipment/permits/${permitId}/submit`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  })
+}
+
+export async function checkoutPermit(permitId: number, values: Record<string, any> = {}): Promise<PermitResult> {
+  return sendPermitRequest(`/api/patrol-equipment/permits/${permitId}/checkout`, {
+    method: 'POST',
+    body: JSON.stringify(values),
+  })
+}
+
+export async function returnPermit(values: Record<string, any>): Promise<PermitResult> {
+  return sendPermitRequest('/api/patrol-equipment/returns', {
+    method: 'POST',
+    body: JSON.stringify(values),
+  })
+}
+
+export async function createReservation(values: Record<string, any>): Promise<PermitResult> {
+  return sendPermitRequest('/api/patrol-equipment/reservations', {
+    method: 'POST',
+    body: JSON.stringify(values),
+  })
+}
+
+export async function continueFromReceipt(receiptId: string, values: Record<string, any> = {}): Promise<PermitResult> {
+  return sendPermitRequest(`/api/patrol-equipment/receipts/${encodeURIComponent(receiptId)}/continue`, {
+    method: 'POST',
+    body: JSON.stringify(values),
+  })
+}
+
+export async function replaceByReceipt(receiptId: string, values: Record<string, any>): Promise<PermitResult> {
+  return sendPermitRequest(`/api/patrol-equipment/receipts/${encodeURIComponent(receiptId)}/replacement`, {
+    method: 'POST',
+    body: JSON.stringify(values),
+  })
 }

@@ -70,3 +70,25 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .analysis-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 12px 0; }
 .analysis-bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--brand); min-width: 24px; position: relative; transition: height 0.4s; }
 .analysis-bar span { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+/* 巡护装备领用许可 */
+.permit-panel { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.permit-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.permit-head h3 { margin: 0; font-size: 15px; }
+.permit-tabs { display: flex; gap: 6px; }
+.permit-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 12px 0; }
+.permit-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.permit-form input { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+.permit-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.permit-message { font-size: 13px; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 6px 10px; border-radius: 6px; }
+.permit-message.error { color: #b42318; background: #fef3f2; border-color: #fecdca; }
+.permit-result { margin-top: 10px; font-size: 13px; }
+.permit-day-list { list-style: none; padding: 0; margin: 8px 0 0; }
+.permit-day-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid #f0f2f5; }
+.permit-day-list em, .permit-conflicts li { color: var(--muted); font-style: normal; font-size: 12px; }
+.permit-conflicts { margin: 8px 0; padding-left: 18px; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+.tag.ok { background: #dcfce7; color: #166534; }
+.tag.blocked { background: #fee4e2; color: #b42318; }
+.tag.candidate { background: #fef3c7; color: #92400e; }
+.receipt { margin-top: 10px; padding: 10px; border: 1px dashed var(--border); border-radius: 8px; background: #fafbfc; }
+.receipt p { margin: 6px 0; color: var(--muted); }
